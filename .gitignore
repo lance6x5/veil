@@ -1,0 +1,14 @@
+# Veil · © 2026 Silverlight DevTech. All rights reserved.
+# Shareable builds, if any
+dist/
+
+# Local certificates and keys (never share)
+.cert/
+
+# Throwaway browser profiles from test runs
+.test-profile*/
+tests/fixtures/private/
+
+# Local editor and assistant settings
+.claude/
+.vscode/

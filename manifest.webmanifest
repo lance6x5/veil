@@ -1,0 +1,11 @@
+{
+  "name": "Veil: remove hidden details from photos",
+  "short_name": "Veil",
+  "description": "See and remove hidden details (location, device, serial numbers, dates) from photos before you share them. Runs on your device; nothing is uploaded.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F5F2",
+  "theme_color": "#14181F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

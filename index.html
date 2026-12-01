@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- Veil · © 2026 Silverlight DevTech. All rights reserved. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#14181F">
+  <!-- Nothing at runtime leaves this device: no third-party origins, no requests out. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="author" content="Silverlight DevTech">
+  <meta name="copyright" content="© 2026 Silverlight DevTech. All rights reserved.">
+  <meta name="description" content="See and remove hidden details (location, device, serial numbers, dates) from photos before you share them. Runs on your device; nothing is uploaded.">
+  <title>Veil: remove hidden details from photos</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="src/ui/styles.css">
+  <script type="module" src="src/app/main.js"></script>
+</head>
+<body>
+
+<!-- Shown only if src/app/main.js never runs, e.g. when index.html is opened
+     straight from the folder (file://), where browsers block module scripts. -->
+<div class="boot-error" id="boot-error" role="alert">
+  <p><strong>Veil didn't load.</strong></p>
+  <p>It has to be opened through its local server, not by opening index.html from the folder.
+    Double-click <code>start.cmd</code> in the project folder, or run <code>node scripts/serve.mjs --open</code>.</p>
+</div>
+
+<div class="page">
+  <header class="masthead">
+    <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
+      <rect x="6" y="10" width="52" height="40" class="mark-frame"/>
+      <path d="M6 22 H58 M6 30 H58 M6 38 H58" class="mark-veil"/>
+      <circle cx="44" cy="22" r="4" class="mark-dot"/>
+    </svg>
+    <div>
+      <h1>Veil</h1>
+      <p class="lede">See and remove the hidden details in your photos (location, phone or camera model, serial numbers, dates, editing software, thumbnails) before you share them.</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="add" aria-labelledby="add-h">
+      <h2 id="add-h" class="visually-hidden">Add photos</h2>
+      <div class="drop" id="drop">
+        <p class="drop-title">Drop photos here</p>
+        <label class="btn primary">
+          Choose photos
+          <input type="file" id="pick" multiple class="visually-hidden"
+            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif">
+        </label>
+        <p class="hint">JPEG, PNG and WebP are cleaned. HEIC and other types are recognized but not cleaned yet.</p>
+      </div>
+      <p class="private"><span aria-hidden="true">●</span> Private: your photos stay on this device. They are read in memory, never uploaded, and forgotten when you close the page.</p>
+
+      <fieldset class="options">
+        <legend>Options</legend>
+        <label class="check">
+          <input type="checkbox" id="keep-icc" checked>
+          <span><strong>Keep the color profile</strong>
+            <span class="note">An ICC profile tells apps how to show the photo's colors. It holds no personal details. Turn off to remove it too.</span></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="keep-orientation" checked>
+          <span><strong>Keep the rotation</strong>
+            <span class="note">Cameras often save a photo sideways plus a "turn it when shown" flag in EXIF. When a photo has that flag, the cleaned copy gets a tiny new EXIF block with only that flag (no location, device or date), so it isn't shown sideways. Turn off to remove it too; the photo may then appear rotated.</span></span>
+        </label>
+      </fieldset>
+    </section>
+
+    <p id="status" class="status" role="status" aria-live="polite"></p>
+
+    <section id="results-section" class="results-section" aria-labelledby="results-h" hidden>
+      <div class="results-head">
+        <h2 id="results-h">Your photos</h2>
+        <div class="bulk">
+          <button type="button" id="zip" class="btn primary">Download all as zip</button>
+          <button type="button" id="clear" class="btn">Clear the list</button>
+        </div>
+      </div>
+      <ol id="results" class="results"></ol>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <details class="about">
+      <summary>What Veil removes and keeps</summary>
+      <ul class="ruled">
+        <li><strong>JPEG:</strong> removes EXIF (location, device, serial numbers, dates, software, thumbnail), XMP, Photoshop/IPTC, comments, extra pictures (MPF), other app data and anything after the end of the picture. Keeps the picture data byte for byte, the JFIF header (without its thumbnail), the Adobe color flag decoders need, and, by your choice, the color profile and the rotation flag.</li>
+        <li><strong>PNG:</strong> removes text chunks (tEXt, iTXt, zTXt), EXIF (eXIf), the modified time (tIME) and other non-standard extra chunks. Keeps the picture data and the color chunks (iCCP by your choice, sRGB, gAMA, cHRM).</li>
+        <li><strong>WebP:</strong> removes the EXIF and XMP chunks and unknown extra chunks, then fixes the file size and header flags. Keeps the picture data and, by your choice, the color profile.</li>
+        <li>Nothing is re-encoded, so quality doesn't change. After cleaning, Veil reads the new file again to check it.</li>
+      </ul>
+    </details>
+    <p class="copyright">Veil <span id="version" class="mono"></span> · © 2026 Silverlight DevTech. All rights reserved.</p>
+  </footer>
+</div>
+
+<template id="file-template">
+  <li class="file">
+    <article class="file-card">
+      <header class="file-head">
+        <h3 class="file-name"></h3>
+        <p class="file-meta mono"></p>
+      </header>
+      <p class="flag" hidden></p>
+      <div class="found">
+        <h4 class="found-h">Found inside</h4>
+        <ul class="findings"></ul>
+        <figure class="thumb" hidden>
+          <img alt="">
+          <figcaption>The embedded thumbnail found in this file. The cleaned copy doesn't have it.</figcaption>
+        </figure>
+      </div>
+      <div class="after"></div>
+    </article>
+  </li>
+</template>
+
+</body>
+</html>

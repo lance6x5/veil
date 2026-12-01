@@ -1,0 +1,16 @@
+{
+  "name": "veil",
+  "version": "0.1.0",
+  "private": true,
+  "license": "UNLICENSED",
+  "author": "Silverlight DevTech",
+  "description": "See and remove hidden metadata from photos, privately on your device. No dependencies: this file only sets the module type for Node.",
+  "type": "module",
+  "scripts": {
+    "serve": "node scripts/serve.mjs",
+    "start": "node scripts/serve.mjs --open",
+    "test": "node --test \"tests/unit/*.test.js\"",
+    "test:browser": "node scripts/test-browser.mjs",
+    "typecheck": "node scripts/typecheck.mjs"
+  }
+}
