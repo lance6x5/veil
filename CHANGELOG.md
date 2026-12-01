@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1 — 2026-11-30
+- Published online at https://lance6x5.github.io/veil/ (GitHub Pages), as well as running from this folder.
+- The source is kept on GitHub and synced automatically after every change.
+
 ## 0.1.0 — 2026-11-30
 - First version: drop or choose many JPEG, PNG and WebP photos and see, in plain language, the hidden details inside them (location, device, lens, serial numbers, dates, software, thumbnails, XMP, IPTC, comments, color profile), with risky items flagged.
 - Cleans each photo without re-encoding, then reads the result again and shows "Verified clean" (or what remains and why), with before and after sizes.
