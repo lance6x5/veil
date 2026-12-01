@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.2 — 2026-11-30
+- Fix: the offline copy's cache version now follows the app version, so installed copies pick up updates.
+
 ## 0.1.1 — 2026-11-30
 - Published online at https://lance6x5.github.io/veil/ (GitHub Pages), as well as running from this folder.
 - The source is kept on GitHub and synced automatically after every change.

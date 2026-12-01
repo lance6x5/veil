@@ -2,7 +2,7 @@
 // Offline support. Network first (so updates show up at once), the cache
 // when offline. Only this app's own files are ever cached; photos never are.
 // All paths are relative, so Veil works from any folder or sub-path.
-const VERSION = "0.1.0";
+const VERSION = "0.1.2";
 const CACHE = `veil-${VERSION}`;
 const FILES = [
   "./",
