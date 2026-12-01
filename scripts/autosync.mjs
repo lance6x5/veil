@@ -5,6 +5,7 @@
 //   node scripts/autosync.mjs --hook   from the Claude Code hooks in
 //                                      .claude/settings.json (session start,
 //                                      and the end of every turn)
+// After pushing, the package.json version is tagged vX.Y.Z if it isn't yet.
 // The commit message lists every file changed, so `git log` reads as a
 // commit log. Never commits keys: they're gitignored, and checked again here. Never fails the caller: problems are reported and
 // the next run tries again.
@@ -89,7 +90,11 @@ function main() {
   } catch {
     ahead = 1; // no upstream yet: push sets it
   }
-  if (!ahead) return committed ? report(committed) : undefined;
+  if (!ahead) {
+    const tagged = ensureTag();
+    const parts = [committed, tagged && `Tagged ${tagged}`].filter(Boolean);
+    return parts.length ? report(parts.join(". ")) : undefined;
+  }
 
   try {
     push();
@@ -106,7 +111,25 @@ function main() {
       return report(`${committed ? `${committed}. ` : ""}Not pushed to GitHub yet (${why.trim()}). It will retry next time.`);
     }
   }
-  report(`Synced to GitHub${committed ? `: ${committed}` : ` (${ahead} commit${ahead === 1 ? "" : "s"})`}`);
+  const tagged = ensureTag();
+  report(`Synced to GitHub${committed ? `: ${committed}` : ` (${ahead} commit${ahead === 1 ? "" : "s"})`}${tagged ? `, tagged ${tagged}` : ""}`);
+}
+
+/** Tag the package.json version (vX.Y.Z) once it's on GitHub; "" if already tagged. */
+function ensureTag() {
+  try {
+    const { version } = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8"));
+    const tag = `v${version}`;
+    try {
+      git(["rev-parse", "-q", "--verify", `refs/tags/${tag}`]);
+      return "";
+    } catch {}
+    git(["tag", "-a", tag, "-m", `Version ${version}`]);
+    git(["push", "--quiet", "origin", tag], 60_000);
+    return tag;
+  } catch {
+    return "";
+  }
 }
 
 function push() {

@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3 — 2026-12-01
+- Every version is now tagged on GitHub (v0.1.3 and on) and has a release, so the version history is easy to browse.
+
 ## 0.1.2 — 2026-11-30
 - Fix: the offline copy's cache version now follows the app version, so installed copies pick up updates.
 
