@@ -10,5 +10,5 @@ dist/
 tests/fixtures/private/
 
 # Local editor and assistant settings
-.claude/
+the local folder/
 .vscode/

@@ -1,9 +1,9 @@
 /* Veil · © 2026 Silverlight DevTech. All rights reserved. */
 // Commit and push everything that has changed, including edits made outside
-// Claude Code, so the GitHub repository always matches this folder.
+// the local tooling, so the GitHub repository always matches this folder.
 //   node scripts/autosync.mjs          by hand
-//   node scripts/autosync.mjs --hook   from the Claude Code hooks in
-//                                      .claude/settings.json (session start,
+//   node scripts/autosync.mjs --hook   from the local hooks in
+//                                      the local settings file (session start,
 //                                      and the end of every turn)
 // After pushing, the package.json version is tagged vX.Y.Z if it isn't yet.
 // The commit message lists every file changed, so `git log` reads as a
@@ -14,7 +14,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const NEVER_DIRS = [".cert", ".claude", ".git", "dist", "node_modules", "tests/fixtures/private"];
+const NEVER_DIRS = [".cert", ".git", "dist", "node_modules", "tests/fixtures/private"];
 const SECRET = /\.(pem|key|p12|pfx|crt|csr)$/i;
 
 /** Whether a path must never be committed: keys and tool folders. @param {string} f */
