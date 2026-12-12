@@ -4,8 +4,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="color-scheme" content="light">
-  <meta name="theme-color" content="#14181F">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#C9BEA8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0E0D0C" media="(prefers-color-scheme: dark)">
   <!-- Nothing at runtime leaves this device: no third-party origins, no requests out. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; style-src 'self'; script-src 'self'; connect-src 'self'; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
   <meta name="referrer" content="no-referrer">
@@ -15,6 +16,7 @@
   <title>Veil: remove hidden details from photos</title>
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="fonts/special-elite-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="src/ui/styles.css">
   <script type="module" src="src/app/main.js"></script>
 </head>
@@ -28,14 +30,20 @@
     Double-click <code>start.cmd</code> in the project folder, or run <code>node scripts/serve.mjs --open</code>.</p>
 </div>
 
+<div class="desk">
 <div class="page">
+  <p class="folder-tab" aria-hidden="true">Case file · Photo metadata</p>
+
   <header class="masthead">
     <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-      <rect x="6" y="10" width="52" height="40" class="mark-frame"/>
-      <path d="M6 22 H58 M6 30 H58 M6 38 H58" class="mark-veil"/>
-      <circle cx="44" cy="22" r="4" class="mark-dot"/>
+      <rect x="8" y="6" width="48" height="52" class="mark-sheet"/>
+      <path d="M16 18H40M16 28H48M16 38H44M16 48H32" class="mark-lines"/>
+      <rect x="14" y="24" width="36" height="8" class="mark-bar"/>
+      <rect x="14" y="44" width="22" height="8" class="mark-bar"/>
+      <path d="M44 4v12" class="mark-pin"/>
     </svg>
-    <div>
+    <div class="masthead-text">
+      <p class="index-label" aria-hidden="true">Examination of hidden details</p>
       <h1>Veil</h1>
       <p class="lede">See and remove the hidden details in your photos (location, phone or camera model, serial numbers, dates, editing software, thumbnails) before you share them.</p>
     </div>
@@ -43,20 +51,23 @@
 
   <main>
     <section class="add" aria-labelledby="add-h">
-      <h2 id="add-h" class="visually-hidden">Add photos</h2>
-      <div class="drop" id="drop">
-        <p class="drop-title">Drop photos here</p>
-        <label class="btn primary">
-          Choose photos
-          <input type="file" id="pick" multiple class="visually-hidden"
-            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif">
-        </label>
-        <p class="hint">JPEG, PNG and WebP are cleaned. HEIC and other types are recognized but not cleaned yet.</p>
+      <div class="intake">
+        <h2 id="add-h" class="index-label section-label"><span class="label-no" aria-hidden="true">01</span> Add photos</h2>
+        <div class="drop" id="drop">
+          <svg class="icon icon-lg tray" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14l2.5-8h11L20 14v5H4z"/><path d="M4 14h4.5l1 2h5l1-2H20"/><path d="M12 3.5v6m-2.5-2.5L12 9.5 14.5 7"/></svg>
+          <p class="drop-title">Drop photos here</p>
+          <label class="btn primary">
+            Choose photos
+            <input type="file" id="pick" multiple class="visually-hidden"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif">
+          </label>
+          <p class="hint">JPEG, PNG and WebP are cleaned. HEIC and other types are recognized but not cleaned yet.</p>
+        </div>
+        <p class="private"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="1"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><span>Private: your photos stay on this device. They are read in memory, never uploaded, and forgotten when you close the page.</span></p>
       </div>
-      <p class="private"><span aria-hidden="true">●</span> Private: your photos stay on this device. They are read in memory, never uploaded, and forgotten when you close the page.</p>
 
       <fieldset class="options">
-        <legend>Options</legend>
+        <legend class="index-label section-label"><span class="label-no" aria-hidden="true">02</span> Options</legend>
         <label class="check">
           <input type="checkbox" id="keep-icc" checked>
           <span><strong>Keep the color profile</strong>
@@ -74,9 +85,9 @@
 
     <section id="results-section" class="results-section" aria-labelledby="results-h" hidden>
       <div class="results-head">
-        <h2 id="results-h">Your photos</h2>
+        <h2 id="results-h" class="index-label section-label"><span class="label-no" aria-hidden="true">03</span> Your photos</h2>
         <div class="bulk">
-          <button type="button" id="zip" class="btn primary">Download all as zip</button>
+          <button type="button" id="zip" class="btn primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"/></svg>Download all as zip</button>
           <button type="button" id="clear" class="btn">Clear the list</button>
         </div>
       </div>
@@ -97,20 +108,22 @@
     <p class="copyright">Veil <span id="version" class="mono"></span> · © 2026 Silverlight DevTech. All rights reserved.</p>
   </footer>
 </div>
+</div>
 
 <template id="file-template">
   <li class="file">
     <article class="file-card">
+      <svg class="clip" viewBox="0 0 28 56" aria-hidden="true"><path d="M8 46V11a6 6 0 0 1 12 0v32a4 4 0 0 1-8 0V16a2 2 0 0 1 4 0v24"/></svg>
       <header class="file-head">
         <h3 class="file-name"></h3>
         <p class="file-meta mono"></p>
       </header>
       <p class="flag" hidden></p>
       <div class="found">
-        <h4 class="found-h">Found inside</h4>
+        <h4 class="found-h index-label">Found inside</h4>
         <ul class="findings"></ul>
         <figure class="thumb" hidden>
-          <img alt="">
+          <span class="thumb-photo"><img alt=""></span>
           <figcaption>The embedded thumbnail found in this file. The cleaned copy doesn't have it.</figcaption>
         </figure>
       </div>

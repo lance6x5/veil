@@ -3,7 +3,7 @@
 
 Veil shows and removes the hidden details in your photos before you share them: GPS location, phone or camera make and model, lens, serial numbers, dates, editing software, embedded thumbnails, XMP, IPTC and comments.
 
-It runs entirely on your device. Photos are read into memory, cleaned there, and never uploaded. The app makes no network requests while you use it (its Content Security Policy allows only its own files), uses no CDN and has no dependencies.
+It runs entirely on your device. Photos are read into memory, cleaned there, and never uploaded. The app makes no network requests while you use it (its Content Security Policy allows only its own files), uses no CDN and has no dependencies. Its fonts are stored in the app folder.
 
 ## Run it
 
@@ -19,7 +19,7 @@ Opening `index.html` straight from the folder doesn't work: browsers block ES mo
 ## How to use
 
 1. Drop photos on the page, or choose **Choose photos** (many at once is fine).
-2. For each photo, Veil lists what it found, in plain language ("Location: 41.8800° N, 87.6300° W"). Risky items (location, serial numbers, owner names) are marked **Risky** and summarized at the top of each photo.
+2. For each photo, Veil lists what it found, in plain language ("Location: 41.8800° N, 87.6300° W"). Risky items (location, serial numbers, owner names) are marked **Risky** and summarized at the top of each photo. Each item says whether the cleaned copy has it **Removed** (shown with a black redaction bar), **Kept** or **Still there**.
 3. Each photo is cleaned straight away and then read again. **Verified clean** means nothing is left except what the options keep. Otherwise Veil lists what remains and why.
 4. Download each photo (`name-clean.jpg`) or **Download all as zip**.
 
@@ -86,6 +86,7 @@ index.html              the page (CSP: self only)
 src/app/main.js         page logic
 src/core/               parsers and cleaners (no DOM): exif, jpeg, png, webp, xmp, iptc, icc, zip, scrub
 src/ui/styles.css       design tokens and styles (see DESIGN.md)
+fonts/                  Special Elite and Nunito Sans (see THIRD-PARTY-NOTICES.md)
 sw.js, manifest.webmanifest, icon.svg   offline support and install
 scripts/                serve.mjs, serve.ps1, typecheck.mjs, test-browser.mjs
 tests/unit/             node --test suites

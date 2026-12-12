@@ -2,7 +2,7 @@
 // Offline support. Network first (so updates show up at once), the cache
 // when offline. Only this app's own files are ever cached; photos never are.
 // All paths are relative, so Veil works from any folder or sub-path.
-const VERSION = "0.1.3";
+const VERSION = "0.2.0";
 const CACHE = `veil-${VERSION}`;
 const FILES = [
   "./",
@@ -23,6 +23,10 @@ const FILES = [
   "src/core/webp.js",
   "src/core/xmp.js",
   "src/core/zip.js",
+  "fonts/special-elite-latin-400-normal.woff2",
+  "fonts/nunito-sans-latin-400-normal.woff2",
+  "fonts/nunito-sans-latin-600-normal.woff2",
+  "fonts/nunito-sans-latin-700-normal.woff2",
 ];
 
 self.addEventListener("install", (event) => {

@@ -10,7 +10,7 @@ import { uniqueNames, zipStore } from "../core/zip.js";
 /** @typedef {import("../core/findings.js").CleanOptions} CleanOptions */
 /** @typedef {{ id: number, name: string, size: number, bytes: Uint8Array, outcome: Outcome | null, el: HTMLLIElement, urls: string[] }} Item */
 
-export const VERSION = "0.1.0";
+export const VERSION = "0.2.0";
 
 document.getElementById("boot-error")?.remove();
 
@@ -169,6 +169,43 @@ function h(tag, cls, text) {
   return e;
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+/** Small line icons, drawn inline (no icon font, no emoji). */
+const ICONS = {
+  warn: ["M12 3.5 2.5 20h19z", "M12 10v4.5", "M12 17.2v.1"],
+  check: ["M5 12.5l4.5 4.5L19 7"],
+  cross: ["M6.5 6.5l11 11M17.5 6.5l-11 11"],
+  pin: ["M12 21s-6.5-5.8-6.5-11a6.5 6.5 0 0 1 13 0c0 5.2-6.5 11-6.5 11z", "M12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z"],
+  download: ["M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19h14"],
+};
+
+/** @param {keyof typeof ICONS} name @returns {SVGSVGElement} */
+function icon(name) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("class", `icon icon-${name}`);
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  for (const d of ICONS[name]) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+
+/**
+ * A verdict line: an icon, then the words (the words carry the meaning).
+ * @param {string} cls @param {keyof typeof ICONS} name @param {string} text
+ */
+function verdict(cls, name, text) {
+  const p = h("p", `verdict ${cls}`);
+  p.append(icon(name), h("span", "", text));
+  return p;
+}
+
+/** Same thing found before and after cleaning. @param {import("../core/findings.js").Finding} x */
+const sameAs = (x) => `${x.key}|${x.label}|${x.source}`;
+
 /** @param {Item} item */
 function render(item) {
   revoke(item);
@@ -189,7 +226,7 @@ function render(item) {
 
   if (o.kind !== "done") {
     found.hidden = true;
-    after.append(h("p", "verdict bad", o.kind === "unsupported" ? "Not supported for cleaning" : "Couldn't clean this file"));
+    after.append(verdict("bad", "cross", o.kind === "unsupported" ? "Not supported for cleaning" : "Couldn't clean this file"));
     after.append(h("p", "message", o.kind === "error" ? `It looks damaged: ${o.message}` : o.message));
     return;
   }
@@ -199,24 +236,43 @@ function render(item) {
   const risky = f.filter((x) => x.risk === "high");
   if (risky.length) {
     const kinds = new Set(risky.map((x) => (x.key === "gps" || x.key === "place" ? "your location" : x.key === "serial" ? "a serial number" : x.key === "owner" ? "an owner's name" : x.key === "maker-notes" ? "maker notes that may hold a serial number" : "data that can identify you")));
-    flag.textContent = `! Contains ${[...kinds].join(", ")}`;
+    flag.replaceChildren(icon("warn"), h("span", "", `Contains ${[...kinds].join(", ")}`));
     flag.className = "flag";
     flag.hidden = false;
   } else if (!f.some((x) => x.risk !== "low")) {
-    flag.textContent = "✓ No personal details found";
+    flag.replaceChildren(icon("check"), h("span", "", "No personal details found"));
     flag.className = "flag none";
     flag.hidden = false;
   }
 
+  // Each row says what happened to it in the cleaned copy: removed rows get
+  // a redaction bar drawn across the value (CSS), kept rows a "Kept" mark.
+  const keptAfter = new Set(o.check.after.findings.map(sameAs));
+  const stillThere = new Set(o.check.remaining.map((r) => sameAs(r.finding)));
   if (!f.length) ul.append(h("li", "empty", "No metadata found."));
+  let redacted = 0;
   for (const x of f) {
-    const li = h("li", `risk-${x.risk}`);
+    const state = stillThere.has(sameAs(x)) ? "remains" : keptAfter.has(sameAs(x)) ? "kept" : "removed";
+    const li = h("li", `risk-${x.risk} is-${state}${x.key === "gps" ? " is-gps" : ""}`);
     const label = h("span", "f-label");
     if (x.risk === "high") label.append(h("span", "risk-tag", "Risky"));
     label.append(x.label);
-    li.append(label, h("span", "f-value", x.value), h("span", "f-source", x.source));
+    const value = h("span", "f-value", x.value);
+    const line = h("span", "f-line");
+    if (x.key === "gps") line.append(icon("pin"));
+    line.append(value);
+    if (state === "removed") {
+      // The bar re-types the value on top, so it stays readable.
+      value.dataset.redact = x.value;
+      value.style.setProperty("--i", String(Math.min(redacted++, 14)));
+    }
+    const marks = h("span", "f-marks");
+    marks.append(h("span", `f-state ${state}`, state === "removed" ? "Removed" : state === "kept" ? "Kept" : "Still there"), h("span", "f-source", x.source));
+    li.append(label, line, marks);
     ul.append(li);
   }
+  // The "Cleared" stamp lands after the last bar.
+  el.style.setProperty("--bars", String(Math.min(redacted, 15)));
 
   const tb = o.before.thumbnails[0];
   if (tb && tb[0] === 0xff && tb[1] === 0xd8) {
@@ -230,14 +286,16 @@ function render(item) {
 
   const { check, result } = o;
   if (check.clean) {
-    after.append(h("p", "verdict ok", "✓ Verified clean"));
+    const stamp = h("p", "stamp", "Cleared");
+    stamp.setAttribute("aria-hidden", "true");
+    after.append(stamp, verdict("ok", "check", "Verified clean"));
   } else if (check.problems.length) {
-    after.append(h("p", "verdict bad", "× The cleaned file didn't pass the check"));
+    after.append(verdict("bad", "cross", "The cleaned file didn't pass the check"));
     const pl = h("ul");
     for (const p of check.problems) pl.append(h("li", "", p));
     after.append(pl);
   } else {
-    after.append(h("p", "verdict warn", `! ${check.remaining.length} item${check.remaining.length === 1 ? "" : "s"} remain`));
+    after.append(verdict("warn", "warn", `${check.remaining.length} item${check.remaining.length === 1 ? "" : "s"} remain`));
     const rl = h("ul");
     for (const r of check.remaining) rl.append(h("li", "", `${r.finding.label}: ${r.finding.value}. ${r.why}`));
     after.append(rl);
@@ -256,7 +314,8 @@ function render(item) {
 
   const url = URL.createObjectURL(new Blob([/** @type {BlobPart} */ (result.bytes)], { type: `image/${o.format}` }));
   item.urls.push(url);
-  const a = /** @type {HTMLAnchorElement} */ (h("a", "btn primary", `Download ${o.outName}`));
+  const a = /** @type {HTMLAnchorElement} */ (h("a", "btn primary"));
+  a.append(icon("download"), h("span", "btn-text", `Download ${o.outName}`));
   a.href = url;
   a.download = o.outName;
   after.append(a);

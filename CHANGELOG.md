@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.0 — 2026-12-11
+- A new look: Veil is now a case file. Each photo is a typed report sheet in a manila folder, and every detail removed from the cleaned copy gets a black redaction bar drawn across it, with the value still readable on the bar.
+- Every field now says what happened to it in the cleaned copy: Removed, Kept or Still there.
+- Location is shown as a typed coordinate line with a pin, on a strip flagged in oxblood; the warning at the top of each photo is an oxblood tab.
+- A verified photo gets a small "Cleared" stamp.
+- A dark theme (the file room at night) follows your system setting.
+- New typewriter and text fonts are included with the app, so it still works offline and fetches nothing.
+- With reduced motion turned on, the bars and the stamp appear at once.
+
 ## 0.1.3 — 2026-12-01
 - Every version is now tagged on GitHub (v0.1.3 and on) and has a release, so the version history is easy to browse.
 
